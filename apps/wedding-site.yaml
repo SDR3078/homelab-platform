@@ -160,9 +160,11 @@ spec:
               cpu: 250m
               memory: 256Mi
         whatsapp:
-          # Per account in any 24 hours, failed attempts included. Start at
-          # 10; raise towards 40 once a few days went well.
-          dailyCap: 10
+          # Per account in any 24 hours, failed attempts included. Started
+          # at 10; raised to 40 on 2026-12-10 after a week at 10. With
+          # 8-15 min gaps in a 10-hour window, ~40 is what one account sends
+          # anyway; going higher needs a shorter gap too.
+          dailyCap: 40
           # Minutes between two messages from one account, picked at random.
           gapMinutes: "8-15"
           # Hours messages may go out, in the guest's own time zone.
