@@ -118,6 +118,15 @@ spec:
             limits:
               cpu: 500m
               memory: 768Mi
+        photos:
+          # The Photos page's Nextcloud (AIO on the Docker VM), on the LAN
+          # instead of out and back in through Cloudflare; not port 8080,
+          # which is AIO's admin interface. The share's token is sealed
+          # (charts/wedding-site/wedding-site-photos-sealed.yaml).
+          nextcloudUrl: "http://192.168.68.63:11000"
+          egress:
+            cidr: 192.168.68.63/32
+            port: 11000
         # ── Sizes ───────────────────────────────────────────────────────
         resources:
           requests:

@@ -1,0 +1,31 @@
+# wedding-site Nextcloud share for the Photos page
+#
+# PHOTOS_SHARE_TOKEN: the token of a Nextcloud share link ("Allow upload and
+# editing", no password) of the top photo folder; its subfolders are the
+# page's sections. The web pods list, preview and upload through it, at the
+# address in the app's values (photos.nextcloudUrl). Guests never see it.
+# Read (optional) by the web pods; Reloader restarts them when it changes.
+# Nothing to keep: on a rebuild, share the folder again and re-seal.
+#
+# Made by the tenant repo's deploy/seal-photos.sh. By hand:
+#   kubectl create secret generic wedding-site-photos --namespace wedding \
+#     --from-env-file=/dev/stdin --dry-run=client -o yaml <<'EOF' \
+#   | kubeseal --controller-name=sealed-secrets-controller \
+#       --controller-namespace=sealed-secrets -o yaml
+#   PHOTOS_SHARE_TOKEN=…
+#   EOF
+# kubeseal doesn't write this header; re-prepend it when re-sealing.
+# ────────────────────────────────────────────────────────────────────────
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: wedding-site-photos
+  namespace: wedding
+spec:
+  encryptedData:
+    PHOTOS_SHARE_TOKEN: AgARrBpV6jz3s4OQaO1fepdn3W+KCTZ/cqnZRAfVObpSRXgDOXtBVXFj+cCB04nD5cNRGgxuyavJe7MOQsVGpD/4Iv1RYbrNCydYwZkVg4wcYnbvt+sgiSO2SZwe6j7aLUa1mwTnAeYF04/k1mCwmSaMqvzaRzmqObEZYTV0CDcKgjN1QkOfbJzytwRynl0nx4yiGT8Ib3UO06mKvky5xq+FaxXi6xQPQE3I8dP9OkOkHCYnBpnoaIZ6NLixnYQ4hupQJx5j8BYGfA7u72GO9iBa1zveA1IWoRGsYHfCCxaeK/kY38ehAPNjJF9zh8pkN31ajStW4P/zEa1d/ETcuxCWfgKYWrRarH2LQ4U+7+U7kg/Aa+C7aToQGY+EPpCF/WnuIdjsTInbINgSgXKGyxhkxGdtgQXwddwY/sOLMyux64x0isS6q1rVn2xFlQuJzoaSCdn0jMSGXSOx79vy1UZ+76P0ihLLph9VfRnki5i96ZR7i6nr/7APTI3rDGMWU+D7No1s+VS8tTPV3SfElXsIx8ntgDdhs7tvSJH3liMbwBfyo7SE7MWSRluCMhhaygEKHp8IsL/8psImXQQF8eNVHevCHZb+DlIa1gMb70KCoTUvjFshZneWdEmii2s+8nUpPWytoC2QFkHQvgtU2jGFdUHx8Q9j5q79SrhwJ8dU+7Hirnnz3nVRrG+fgvGZOuUUX3OAMBRUH8sIG0Wc/bQ=
+  template:
+    metadata:
+      name: wedding-site-photos
+      namespace: wedding
