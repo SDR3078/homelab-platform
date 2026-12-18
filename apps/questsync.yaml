@@ -32,10 +32,12 @@ spec:
     targetRevision: main
     path: deploy/k8s
 
-    # ACCESS ALLOWLIST — injected platform-side so the PUBLIC app repo stays generic and
-    # CI's image auto-roll (which rewrites deploy/k8s/deployment.yaml) is untouched. Mounts
-    # the sealed roster (charts/questsync/allowlist-sealed.yaml -> Secret questsync-allowlist)
-    # at /etc/questsync/allowlist/users and turns on allowlist mode. JSON6902 with a 'test'
+    # ACCESS POLICY + INSTANCE SETTINGS — injected platform-side so the PUBLIC app repo stays
+    # generic and CI's image auto-roll (which rewrites deploy/k8s/deployment.yaml) is untouched.
+    # Turns on the http access policy (each login is checked with WardStone), and the Start My
+    # Day item for every user. Also mounts the sealed roster (charts/questsync/allowlist-sealed.yaml
+    # -> Secret questsync-allowlist) at /etc/questsync/allowlist/users; only the allowlist policy
+    # reads that file, so it is inert while the policy is http. JSON6902 with a 'test'
     # op so an upstream container change fails the sync LOUDLY — an *unset* policy silently
     # means allowall (fail-open), so this must never mis-patch open.
     kustomize:
@@ -62,6 +64,12 @@ spec:
               value:
                 name: QUESTSYNC_ALLOWLIST_FILE
                 value: /etc/questsync/allowlist/users
+            # Start My Day (opt-in upstream): '*' = every user of this instance.
+            - op: add
+              path: /spec/template/spec/containers/0/env/-
+              value:
+                name: QUESTSYNC_START_DAY_USERS
+                value: "*"
             - op: add
               path: /spec/template/spec/containers/0/volumeMounts/-
               value:
